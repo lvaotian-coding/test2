@@ -1,0 +1,84 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.FixRecordMapper">
+
+    <select id="selectAll" resultType="com.example.entity.FixRecord">
+        select fix_record.*, repairer.name as repairerName,repairer.phone as repairerPhone,
+               fix.img as fixImg, fix.content as fixContent,
+               user.name as userName from `fix_record`
+        left join repairer on fix_record.repairer_id = repairer.id
+        left join fix on fix_record.fix_id = fix.id
+        left join user on fix_record.user_id = user.id
+        <where>
+            <if test="userName != null"> and user.name like concat('%', #{userName}, '%')</if>
+            <if test="repairerName != null"> and repairer.name like concat('%', #{repairerName}, '%')</if>
+            <if test="userId != null"> and fix_record.user_id = #{userId}</if>
+            <if test="repairerId != null"> and fix_record.repairer_id = #{repairerId}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <delete id="deleteById">
+        delete from `fix_record`
+        where id = #{id}
+    </delete>
+
+    <insert id="insert" parameterType="com.example.entity.FixRecord" useGeneratedKeys="true">
+        insert into `fix_record`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="fixId != null">fix_id,</if>
+            <if test="repairerId != null">repairer_id,</if>
+            <if test="start != null">start,</if>
+            <if test="end != null">end,</if>
+            <if test="status != null">status,</if>
+            <if test="content != null">content,</if>
+            <if test="img != null">img,</if>
+            <if test="userId != null">user_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="fixId != null">#{fixId},</if>
+            <if test="repairerId != null">#{repairerId},</if>
+            <if test="start != null">#{start},</if>
+            <if test="end != null">#{end},</if>
+            <if test="status != null">#{status},</if>
+            <if test="content != null">#{content},</if>
+            <if test="img != null">#{img},</if>
+            <if test="userId != null">#{userId},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.FixRecord">
+        update `fix_record`
+        <set>
+            <if test="fixId != null">
+                fix_id = #{fixId},
+            </if>
+            <if test="repairerId != null">
+                repairer_id = #{repairerId},
+            </if>
+            <if test="start != null">
+                start  = #{start},
+            </if>
+            <if test="end != null">
+                end  = #{end},
+            </if>
+            <if test="status != null">
+                status  = #{status},
+            </if>
+            <if test="content != null">
+                content  = #{content},
+            </if>
+            <if test="img != null">
+                img  = #{img},
+            </if>
+            <if test="userId != null">
+                user_id  = #{userId},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>

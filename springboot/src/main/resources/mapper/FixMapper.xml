@@ -1,0 +1,78 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.FixMapper">
+
+    <select id="selectAll" resultType="com.example.entity.Fix">
+        select fix.*, user.name as userName, device.name as deviceName from `fix`
+        left join user on fix.user_id = user.id
+        left join device on fix.device_id = device.id
+        <where>
+            <if test="deviceName != null"> and device.name like concat('%', #{deviceName}, '%')</if>
+            <if test="userName != null"> and user.name like concat('%', #{userName}, '%')</if>
+            <if test="userId != null"> and fix.user_id = #{userId}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <delete id="deleteById">
+        delete from `fix`
+        where id = #{id}
+    </delete>
+
+    <insert id="insert" parameterType="com.example.entity.Fix" useGeneratedKeys="true">
+        insert into `fix`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deviceId != null">device_id,</if>
+
+            <if test="time != null">time,</if>
+            <if test="status != null">status,</if>
+            <if test="content != null">content,</if>
+            <if test="type != null">type,</if>
+            <if test="img != null">img,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+
+            <if test="time != null">#{time},</if>
+            <if test="status != null">#{status},</if>
+            <if test="content != null">#{content},</if>
+            <if test="type != null">#{type},</if>
+            <if test="img != null">#{img},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Fix">
+        update `fix`
+        <set>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="deviceId != null">
+                device_id = #{deviceId},
+            </if>
+
+            <if test="time != null">
+                time = #{time},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="content != null">
+                content = #{content},
+            </if>
+            <if test="type != null">
+                type = #{type},
+            </if>
+            <if test="img != null">
+                img = #{img},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>

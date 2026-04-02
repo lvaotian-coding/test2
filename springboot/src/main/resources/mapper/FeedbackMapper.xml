@@ -1,0 +1,81 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.FeedbackMapper">
+
+    <select id="selectAll" resultType="com.example.entity.Feedback">
+        select feedback.*, user.name as userName,
+        device.name as deviceName, device.img as deviceImg,
+        repairer.name as repairerName from `feedback`
+        left join user on feedback.user_id = user.id
+        left join device on feedback.device_id = device.id
+        left join repairer on feedback.repairer_id = repairer.id
+        <where>
+            <if test="userName != null"> and user.name like concat('%', #{userName}, '%')</if>
+            <if test="content != null"> and feedback.content like concat('%', #{content}, '%')</if>
+            <if test="userId != null"> and feedback.user_id = #{userId}</if>
+            <if test="repairerId != null"> and feedback.repairer_id = #{repairerId}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <delete id="deleteById">
+        delete from `feedback`
+        where id = #{id}
+    </delete>
+
+    <insert id="insert" parameterType="com.example.entity.Feedback" useGeneratedKeys="true">
+        insert into `feedback`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deviceId != null">device_id,</if>
+            <if test="repairerId != null">repairer_id,</if>
+            <if test="score != null">score,</if>
+            <if test="time != null">time,</if>
+            <if test="replyContent != null">reply_content,</if>
+            <if test="content != null">content,</if>
+            <if test="replyTime != null">reply_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deviceId != null">#{deviceId},</if>
+            <if test="repairerId != null">#{repairerId},</if>
+            <if test="score != null">#{score},</if>
+            <if test="time != null">#{time},</if>
+            <if test="replyContent != null">#{replyContent},</if>
+            <if test="content != null">#{content},</if>
+            <if test="replyTime != null">#{replyTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Feedback">
+        update `feedback`
+        <set>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="deviceId != null">
+                device_id = #{deviceId},
+            </if>
+            <if test="repairerId != null">
+                repairer_id = #{repairerId},
+            </if>
+            <if test="time != null">
+                time = #{time},
+            </if>
+            <if test="replyContent != null">
+                reply_content = #{replyContent},
+            </if>
+            <if test="content != null">
+                content = #{content},
+            </if>
+            <if test="replyTime != null">
+                reply_time = #{replyTime},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+</mapper>
